@@ -68,7 +68,9 @@
 //! ```
 
 pub mod doubles;
+pub(crate) mod fixture;
 pub mod framework;
+pub(crate) mod mock;
 mod types;
 
 pub use doubles::register as register_doubles;

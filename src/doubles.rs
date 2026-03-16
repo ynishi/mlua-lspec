@@ -41,7 +41,7 @@ use mlua::prelude::*;
 ///
 /// Tables, functions, and userdata are compared by identity
 /// (always `false` here — use `call_args()` for complex assertions).
-fn values_match(a: &LuaValue, b: &LuaValue) -> bool {
+pub(crate) fn values_match(a: &LuaValue, b: &LuaValue) -> bool {
     use LuaValue::*;
     match (a, b) {
         (Nil, Nil) => true,
@@ -279,6 +279,9 @@ pub fn register(lua: &Lua) -> LuaResult<()> {
             Ok(ud)
         })?,
     )?;
+
+    crate::mock::register(lua, &doubles)?;
+    crate::fixture::register(lua, &doubles)?;
 
     lua.globals().set("test_doubles", doubles)?;
     Ok(())
