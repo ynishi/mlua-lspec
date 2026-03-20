@@ -184,6 +184,7 @@ fn main() {
         end)
     "#,
         "@test_doubles.lua",
+        &[],
     )
     .expect("test execution failed");
 

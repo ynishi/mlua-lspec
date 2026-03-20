@@ -5,7 +5,7 @@ use mlua::prelude::*;
 // ── Helper ──────────────────────────────────────────────────────
 
 fn run(code: &str) -> mlua_lspec::TestSummary {
-    mlua_lspec::run_tests(code, "@test.lua").expect("test execution should not fail")
+    mlua_lspec::run_tests(code, "@test.lua", &[]).expect("test execution should not fail")
 }
 
 // ── Normal cases ────────────────────────────────────────────────
@@ -211,13 +211,13 @@ fn all_tests_fail() {
 
 #[test]
 fn syntax_error_in_test_code_returns_err() {
-    let result = mlua_lspec::run_tests("this is not valid lua !!!", "@bad.lua");
+    let result = mlua_lspec::run_tests("this is not valid lua !!!", "@bad.lua", &[]);
     assert!(result.is_err());
 }
 
 #[test]
 fn runtime_error_outside_it_returns_err() {
-    let result = mlua_lspec::run_tests(r#"error("top-level crash")"#, "@crash.lua");
+    let result = mlua_lspec::run_tests(r#"error("top-level crash")"#, "@crash.lua", &[]);
     assert!(result.is_err());
 }
 

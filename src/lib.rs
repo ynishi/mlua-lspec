@@ -16,7 +16,7 @@
 //!             expect(1 + 1).to.equal(2)
 //!         end)
 //!     end)
-//! "#, "@test.lua").unwrap();
+//! "#, "@test.lua", &[]).unwrap();
 //!
 //! assert_eq!(summary.passed, 1);
 //! assert_eq!(summary.failed, 0);

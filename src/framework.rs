@@ -48,20 +48,63 @@ pub fn collect_results(lua: &Lua) -> LuaResult<TestSummary> {
     })
 }
 
+/// Prepend entries to Lua's `package.path` so that `require` can find
+/// modules in project-specific directories.
+///
+/// For each directory in `search_paths`, two patterns are added:
+/// `<dir>/?.lua` and `<dir>/?/init.lua`.
+fn prepend_search_paths(lua: &Lua, search_paths: &[&str]) -> Result<(), String> {
+    if search_paths.is_empty() {
+        return Ok(());
+    }
+    let package: LuaTable = lua
+        .globals()
+        .get("package")
+        .map_err(|e| format!("Failed to get package table: {e}"))?;
+    let current: String = package
+        .get("path")
+        .map_err(|e| format!("Failed to get package.path: {e}"))?;
+
+    let mut prefix = String::new();
+    for dir in search_paths {
+        let dir = dir.trim_end_matches('/');
+        prefix.push_str(dir);
+        prefix.push_str("/?.lua;");
+        prefix.push_str(dir);
+        prefix.push_str("/?/init.lua;");
+    }
+    prefix.push_str(&current);
+
+    package
+        .set("path", prefix)
+        .map_err(|e| format!("Failed to set package.path: {e}"))?;
+    Ok(())
+}
+
 /// Run Lua test code with the lust framework pre-loaded.
 ///
 /// Creates a fresh Lua VM, registers lust and test doubles,
 /// executes `code`, and returns the structured test summary.
 ///
+/// `search_paths` is prepended to `package.path` so that
+/// `require` can resolve project-specific modules.  Pass `&[]`
+/// when no extra paths are needed.
+///
 /// Lua's `print` is replaced with a no-op to prevent stdout
 /// pollution.  Callers who need console output should use
 /// [`register`] on their own `Lua` instance where `print`
 /// remains intact.
-pub fn run_tests(code: &str, chunk_name: &str) -> Result<TestSummary, String> {
+pub fn run_tests(
+    code: &str,
+    chunk_name: &str,
+    search_paths: &[&str],
+) -> Result<TestSummary, String> {
     let lua = Lua::new();
 
     register(&lua).map_err(|e| format!("Failed to register test framework: {e}"))?;
     crate::doubles::register(&lua).map_err(|e| format!("Failed to register test doubles: {e}"))?;
+
+    prepend_search_paths(&lua, search_paths)?;
 
     // Suppress lust's print() output so that callers using stdio
     // transports (e.g. MCP servers) are not polluted.

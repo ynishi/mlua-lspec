@@ -47,6 +47,7 @@ fn main() {
         end)
     "#,
         "@basic_bdd.lua",
+        &[],
     )
     .expect("test execution failed");
 

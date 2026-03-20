@@ -1,6 +1,6 @@
 [package]
 name = "mlua-lspec"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.77"
 description = "BDD test framework for Lua on mlua — lust-based describe/it/expect with spy/stub/mock"

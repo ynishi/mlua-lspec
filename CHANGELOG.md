@@ -2,8 +2,15 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-03-21
+
+### Changed
+
+- **BREAKING**: `run_tests()` now takes a third argument `search_paths: &[&str]` to prepend directories to Lua's `package.path`. Pass `&[]` for previous behavior.
+
 ### Added
 
+- `search_paths` support — allows `require` to resolve project-specific modules in test code
 - **Mock test doubles** (`test_doubles.mock(fn?)`)
   - Expectation-based verification: `expect_call_count`, `expect_called_with`, `expect_never_called`
   - `verify()` checks all expectations, errors on unmet
